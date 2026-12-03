@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.nc
+*.nc.part
+*.csv
+*.csv.part
+*.log
+*.pid
+CMIP6/
+.DS_Store
+.vscode/
+.idea/

@@ -8,33 +8,39 @@
 
 ---
 
-## 一、环境安装
+## 一、环境安装（统一共享环境 `climate_py`）
 
-### 1. Python 与依赖包（Python 3.9+，推荐 3.11）
+### 1. 创建或更新共享环境 `climate_py`（Python 3.11，`conda-forge`）
 
-**方式 A：Conda + pip（推荐）**
+推荐在所有机器上创建**唯一共享环境 `climate_py`**。本仓库与 [`CESM_gx1v6_heatbudget`](https://github.com/Eumendies27/CESM_gx1v6_heatbudget) 及后续所有气候/海洋仓库共享完全一致的 `environment.yml` 与 `requirements.txt`：
+
+**方式 A：用 `environment.yml` 一步创建或增量更新（推荐）**
 
 ```bash
-conda create -n cmip6_tools python=3.11 -y
-conda activate cmip6_tools
-pip install -r requirements.txt
+# 首次在新机器创建统一环境 climate_py
+conda env create -f environment.yml
+conda activate climate_py
+
+# 若本地已存在 climate_py（例如此前跑其他项目已创建），增量同步即可
+conda env update -n climate_py -f environment.yml --prune
 ```
 
-**方式 B：直接用 `conda-forge` 一次性安装**
+**方式 B：在已有 Python 3.9–3.12 环境中用 `pip` 安装**
 
 ```bash
-conda install -c conda-forge "zarr>=2.12,<3" fsspec aiohttp netCDF4 cftime numpy pandas scipy requests -y
+pip install -r requirements.txt
 ```
 
 ### 2. 核心依赖与版本要求
 
 | 包名 | 版本要求 | 用途 |
 | :--- | :--- | :--- |
-| `zarr` | `>=2.12,<3` | 读取 Google Cloud CMIP6 Zarr v2 consolidated metadata（**仅 `cmip6dl` 需要，务必使用 `<3` 版本**） |
+| `zarr` | `>=2.16,<3` | 读取 Google Cloud CMIP6 Zarr v2 consolidated metadata（**仅 `cmip6dl` 需要，务必使用 `<3` 版本**） |
 | `fsspec`, `aiohttp`, `requests` | 见 `requirements.txt` | 云端 Zarr HTTPS 分块流式拉取与 ESGF 查询（`cmip6dl`） |
 | `netCDF4`, `cftime` | 见 `requirements.txt` | 流式读写 CF-1.7 NetCDF4 文件及非标准日历（`360_day`、`noleap` 等）时间解析（三工具共用） |
 | `numpy`, `pandas` | 见 `requirements.txt` | 数组分批计算与目录筛选（`cmip6section` 仅需 `numpy`、`scipy`、`netCDF4`、`cftime`） |
-| `scipy` | `>=1.9` | 球面 `cKDTree` 近邻搜索与线性趋势统计（`cmip6regrid` 与 `cmip6section` 必需） |
+| `scipy` | `>=1.10` | 球面 `cKDTree` 近邻搜索与线性趋势统计（`cmip6regrid` 与 `cmip6section` 必需） |
+| `xarray`, `matplotlib`, `psutil` | 见 `requirements.txt` | `climate_py` 跨仓库通用科学计算、绘图与跨平台内存监测基础包 |
 
 ### 3. 可选系统工具
 
